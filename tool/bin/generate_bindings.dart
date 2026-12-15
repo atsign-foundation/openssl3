@@ -205,7 +205,8 @@ Future<void> main(List<String> args) async {
 }
 
 /// Returns a build directory containing `include/openssl/configuration.h`,
-/// running Configure for the host if needed.
+/// running Configure for the host if there is none or the existing one was
+/// configured from a different OpenSSL version than [source].
 Future<Directory> _ensureGeneratedHeaders(
   Directory source,
   String? explicit,
@@ -227,7 +228,11 @@ Future<Directory> _ensureGeneratedHeaders(
   final dir = Directory(
     p.join('.dart_tool', 'openssl_build', host.id),
   ).absolute;
-  if (_hasGeneratedHeaders(dir)) return dir;
+  if (_hasGeneratedHeaders(dir) &&
+      _configuredVersion(dir) == _sourceVersion(source)) {
+    return dir;
+  }
+  if (dir.existsSync()) dir.deleteSync(recursive: true);
   dir.createSync(recursive: true);
   await run(
     'perl',
@@ -242,6 +247,26 @@ Future<Directory> _ensureGeneratedHeaders(
   );
   await run('make', ['build_generated'], workingDirectory: dir, quiet: true);
   return dir;
+}
+
+/// `MAJOR.MINOR.PATCH` of the OpenSSL source tree.
+String _sourceVersion(Directory source) {
+  final lines = File(p.join(source.path, 'VERSION.dat')).readAsLinesSync();
+  String get(String k) =>
+      lines.firstWhere((l) => l.startsWith('$k=')).split('=')[1].trim();
+  return '${get('MAJOR')}.${get('MINOR')}.${get('PATCH')}';
+}
+
+/// The `OPENSSL_VERSION_STR` of the headers a build directory was configured
+/// from, or `null` if it does not name one.
+String? _configuredVersion(Directory buildDir) {
+  final header = File(
+    p.join(buildDir.path, 'include', 'openssl', 'opensslv.h'),
+  );
+  if (!header.existsSync()) return null;
+  return RegExp(
+    r'OPENSSL_VERSION_STR\s+"([^"]+)"',
+  ).firstMatch(header.readAsStringSync())?[1];
 }
 
 bool _hasGeneratedHeaders(Directory buildDir) => File(

@@ -17,7 +17,9 @@
 ///      version, so no trunk commit names a release of another OpenSSL until
 ///      the release's hashes PR replaces it,
 /// and prints `new_version=<v>` / `new_tag=<t>` lines for the workflow.
-/// Exit code 0 always; the workflow reads `updated=true|false` from stdout.
+/// Exit code 0 when the check or the bump finished (the workflow reads
+/// `updated=true|false` from stdout); a failing step aborts with a non-zero
+/// exit code.
 library;
 
 import 'dart:io';
@@ -111,21 +113,17 @@ Future<void> main(List<String> args) async {
 
   // 3. Generated sources. symbols.dart comes first because the bindings
   // generator reads it; Configure + build_generated run in --headers-only.
-  await run('dart', [
+  final headers = await capture('dart', [
     'run',
     'tool/bin/generate_bindings.dart',
     '--headers-only',
   ]);
-  final hostBuild = Directory(p.join('.dart_tool', 'openssl_build'))
-      .listSync()
-      .whereType<Directory>()
-      .map((d) => File(p.join(d.path, 'include', 'openssl', 'configuration.h')))
-      .firstWhere((f) => f.existsSync());
+  final buildDir = headers.split('\n').last.trim();
   await run('dart', [
     'run',
     'tool/bin/gen_symbols.dart',
     '--configuration-h',
-    hostBuild.path,
+    p.join(buildDir, 'include', 'openssl', 'configuration.h'),
   ]);
   await run('dart', ['run', 'tool/bin/generate_bindings.dart']);
   await run('dart', ['format', 'packages/openssl3']);
@@ -147,21 +145,7 @@ Future<void> main(List<String> args) async {
   );
 
   // 5. Manifest: no release exists for the new version yet.
-  final commit = (await capture('git', [
-    '-C',
-    _submodule,
-    'rev-parse',
-    'HEAD',
-  ])).trim();
-  await run('dart', [
-    'run',
-    'tool/bin/write_manifest.dart',
-    '--unreleased',
-    '--openssl-version',
-    newest.string,
-    '--openssl-commit',
-    commit,
-  ]);
+  await run('dart', ['run', 'tool/bin/write_manifest.dart', '--unreleased']);
 
   stdout.writeln('updated=true');
 }

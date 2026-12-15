@@ -3,12 +3,12 @@
 ///
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0 --assert
-///     dart run tool/bin/write_manifest.dart --unreleased \
-///         --openssl-version 3.5.10 --openssl-commit <sha>
+///     dart run tool/bin/write_manifest.dart --unreleased
 ///
 /// `--unreleased` reads no sidecars: it writes the "no release yet" manifest
-/// (no tag, no assets, no tarball hash) for an OpenSSL version, the state of
-/// every commit between an OpenSSL bump and its release.
+/// (no tag, no assets, no tarball hash) for the OpenSSL in `third_party/openssl`
+/// (its `VERSION.dat` and checked-out commit), the state of every commit
+/// between an OpenSSL bump and its release. It takes no other option.
 ///
 /// `--assert` (used by the release gate, ADR-0007) fails if the committed
 /// `manifest.dart` differs from what this run would generate, instead of
@@ -42,8 +42,6 @@ Future<void> main(List<String> args) async {
       negatable: false,
       help: 'Write the "no release yet" manifest; reads no sidecars',
     )
-    ..addOption('openssl-version', help: 'With --unreleased, e.g. 3.5.10')
-    ..addOption('openssl-commit', help: 'With --unreleased, the source commit')
     ..addFlag(
       'require-all',
       negatable: false,
@@ -54,31 +52,23 @@ Future<void> main(List<String> args) async {
   final tag = opts.option('tag');
 
   if (opts.flag('unreleased')) {
-    final version = opts.option('openssl-version');
-    final commit = opts.option('openssl-commit');
-    if (version == null ||
-        commit == null ||
-        tag != null ||
-        opts.flag('assert')) {
+    if (tag != null ||
+        opts.flag('assert') ||
+        opts.flag('require-all') ||
+        opts.option('source-tarball-sha256') != null) {
       stderr.writeln(
-        '--unreleased needs --openssl-version and --openssl-commit, and '
-        'takes neither --tag nor --assert',
+        '--unreleased takes none of --tag, --assert, --require-all and '
+        '--source-tarball-sha256',
       );
       exit(64);
     }
     final dartFile = File(opts.option('dart-output')!);
-    dartFile.writeAsStringSync(
-      _renderDart(
-        Manifest(
-          releaseTag: null,
-          opensslVersion: version,
-          opensslCommit: commit,
-          sourceTarballSha256: null,
-          assets: {},
-        ),
-      ),
+    final manifest = _unreleasedManifest(Directory('third_party/openssl'));
+    dartFile.writeAsStringSync(_renderDart(manifest));
+    stdout.writeln(
+      'Wrote ${dartFile.path} (no release yet, '
+      'OpenSSL ${manifest.opensslVersion})',
     );
-    stdout.writeln('Wrote ${dartFile.path} (no release yet, OpenSSL $version)');
     return;
   }
 
@@ -186,6 +176,29 @@ Future<void> main(List<String> args) async {
   stdout.writeln(
     'Wrote ${out.path}/manifest.json and ${dartFile.path} '
     '(${assets.length} assets, tag ${tag ?? 'none'})',
+  );
+}
+
+Manifest _unreleasedManifest(Directory source) {
+  final lines = File(p.join(source.path, 'VERSION.dat')).readAsLinesSync();
+  String get(String k) =>
+      lines.firstWhere((l) => l.startsWith('$k=')).split('=')[1].trim();
+  final commit = Process.runSync('git', [
+    '-C',
+    source.path,
+    'rev-parse',
+    'HEAD',
+  ]);
+  if (commit.exitCode != 0) {
+    stderr.writeln('git rev-parse HEAD in ${source.path} failed');
+    exit(65);
+  }
+  return Manifest(
+    releaseTag: null,
+    opensslVersion: '${get('MAJOR')}.${get('MINOR')}.${get('PATCH')}',
+    opensslCommit: (commit.stdout as String).trim(),
+    sourceTarballSha256: null,
+    assets: {},
   );
 }
 
