@@ -33,10 +33,9 @@ import 'supported_targets.dart';
 /// Default location of release assets. `$RELEASE_TAG` and `$FILENAME` are
 /// substituted (same placeholders as `package:sqlite3`).
 ///
-/// The repository is `cconstab/openssl3` and will be transferred to
-/// `atsign-foundation` unchanged; GitHub redirects the old owner's URLs.
+/// The repository is `atsign-foundation/openssl3`.
 const defaultUrlPattern =
-    r'https://github.com/cconstab/openssl3/releases/download/$RELEASE_TAG/$FILENAME';
+    r'https://github.com/atsign-foundation/openssl3/releases/download/$RELEASE_TAG/$FILENAME';
 
 sealed class BinarySource {
   const BinarySource();

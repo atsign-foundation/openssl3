@@ -103,7 +103,7 @@ compares with `CRYPTO_memcmp`.
 An end-to-end example that uses all of this over a TCP socket (hybrid
 X25519 + ML-KEM-768 handshake signed with ML-DSA-65, then AES-GCM or AES-CTR +
 HMAC frames, with iperf3-style throughput output) lives in
-[example/e2e](https://github.com/cconstab/openssl3/tree/trunk/example/e2e).
+[example/e2e](https://github.com/atsign-foundation/openssl3/tree/trunk/example/e2e).
 
 Errors from libcrypto surface as `OpenSSLException` with the drained error
 queue. Everything else in libcrypto (SHA-3, HKDF, RSA, X.509, PEM, BIO, …) is
@@ -248,6 +248,18 @@ pinned `openssl-<version>.tar.gz` is downloaded from GitHub and verified
 against the sha256 recorded in the package; a checkout of this repository
 (no release yet) must pass `source_path`. Android needs `ANDROID_NDK_ROOT`.
 
+## Verifying a downloaded library
+
+Every release asset carries a provenance attestation made by this repository's
+`build-natives.yml` workflow. To check a library you downloaded yourself:
+
+```sh
+gh attestation verify <file> --repo atsign-foundation/openssl3
+```
+
+Releases built before the repository moved carry the previous owner's
+attestation, so verify those against `--repo cconstab/openssl3`.
+
 ## Symbol-clash avoidance
 
 The bundled file is `libopenssl3_crypto.{so,dylib,dll}` with that SONAME /
@@ -296,7 +308,7 @@ This package is BSD-3-Clause. OpenSSL is Apache-2.0; its LICENSE is shipped in
 
 ## Migration
 
-See [MIGRATION.md](https://github.com/cconstab/openssl3/blob/trunk/MIGRATION.md)
+See [MIGRATION.md](https://github.com/atsign-foundation/openssl3/blob/trunk/MIGRATION.md)
 for moving from a system `libcrypto` (`DynamicLibrary.open` probing, as in
 at_chops ≤ 3.6) or from `package:openssl` (LucazzP), which compiles OpenSSL on
 every consumer machine.

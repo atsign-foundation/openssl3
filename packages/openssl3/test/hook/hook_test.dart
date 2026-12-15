@@ -158,14 +158,14 @@ void main() {
   });
 
   group('BinarySource.forInput', () {
-    test('defaults to the GitHub release with the compiled-in manifest', () {
+    test('the hook downloads from atsign-foundation by default', () {
       final source = BinarySource.forInput(makeInput(temp: temp));
       expect(source, isA<PrecompiledFromRelease>());
       final release = source as PrecompiledFromRelease;
       expect(release.urlPattern, defaultUrlPattern);
       expect(
         release.downloadUri('x.dylib').toString(),
-        'https://github.com/cconstab/openssl3/releases/download/'
+        'https://github.com/atsign-foundation/openssl3/releases/download/'
         '${compiledInManifest.releaseTag}/x.dylib',
         reason: 'the URL names whichever release tag is compiled in',
       );
