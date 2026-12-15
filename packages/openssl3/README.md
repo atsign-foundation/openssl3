@@ -258,7 +258,7 @@ gh attestation verify <file> --repo atsign-foundation/openssl3
 ```
 
 Releases built before the repository moved carry the previous owner's
-attestation, so verify those against `--repo cconstab/openssl3`.
+attestation, so verify those with `--owner cconstab` in place of `--repo`.
 
 ## Symbol-clash avoidance
 
