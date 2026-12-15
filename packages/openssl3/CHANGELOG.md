@@ -3,6 +3,16 @@
 Versions follow the bundled OpenSSL: `<openssl version>+<package build>`
 (ADR-0010). Pre-releases are `<openssl version>-dev.<n>`.
 
+## 3.5.10+1
+
+- Update bundled OpenSSL to 3.5.10 ([release notes](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10)).
+- Regenerated `symbols.dart` and the `@Native` bindings.
+- New public constant `codeAssetId`, the id of the bundled library, so
+  `DynamicLibrary.codeAsset(codeAssetId)` opens it from any package. It will not
+  change without a major version.
+- The default download address and the package links now name
+  `atsign-foundation/openssl3`.
+
 ## 3.5.8+4
 
 - Republish of 3.5.8+3 with the matching binaries. The 3.5.8+3 archive on
