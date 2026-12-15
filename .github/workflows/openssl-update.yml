@@ -50,7 +50,7 @@ jobs:
         if: steps.bump.outputs.updated == 'true'
         run: |
           dart run tool/bin/build_openssl.dart linux-x64 --out out
-          dart analyze --fatal-infos
+          dart analyze --fatal-infos packages tool example/cli example/e2e
           cd packages/openssl3 && dart test
       - name: Open pull request
         if: steps.bump.outputs.updated == 'true'
