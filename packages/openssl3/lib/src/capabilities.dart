@@ -6,13 +6,14 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 
+import 'code_asset_id.dart';
 import 'third_party/openssl.g.dart' as ssl;
 
 /// The one symbol this package adds to libcrypto: a JSON document describing
 /// how the bundled binary was built (see `src/native/openssl3_shim.c`).
 @Native<Pointer<Char> Function()>(
   symbol: 'openssl3_build_info',
-  assetId: 'package:openssl3/src/third_party/openssl.g.dart',
+  assetId: codeAssetId,
   isLeaf: true,
 )
 external Pointer<Char> _openssl3BuildInfo();

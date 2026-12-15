@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:crypto/crypto.dart';
 import 'package:hooks/hooks.dart';
+import 'package:openssl3/openssl3.dart' show codeAssetId;
 import 'package:openssl3/src/hook/binary_source.dart';
 import 'package:openssl3/src/hook/download.dart';
 import 'package:openssl3/src/hook/manifest_model.dart';
@@ -701,7 +702,7 @@ void main() {
         ),
         check: (input, output) {
           final asset = output.assets.code.single;
-          expect(asset.id, 'package:openssl3/$codeAssetName');
+          expect(asset.id, codeAssetId);
           expect(
             asset.linkMode,
             isA<DynamicLoadingSystem>().having(
@@ -742,7 +743,7 @@ void main() {
           ),
           check: (input, output) {
             final asset = output.assets.code.single;
-            expect(asset.id, 'package:openssl3/$codeAssetName');
+            expect(asset.id, codeAssetId);
             expect(asset.linkMode, isA<DynamicLoadingBundled>());
             final file = File.fromUri(asset.file!);
             expect(p.basename(file.path), host!.installedFileName);

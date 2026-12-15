@@ -110,6 +110,20 @@ queue. Everything else in libcrypto (SHA-3, HKDF, RSA, X.509, PEM, BIO, …) is
 available through the raw bindings; every declaration links to its manual page
 at <https://docs.openssl.org/3.5/man3/>.
 
+### The code-asset id
+
+The id of the bundled library, `codeAssetId`
+(`package:openssl3/src/third_party/openssl.g.dart`), is public API and will not
+change without a major version. Any package can open the library through it as
+long as the app depends on openssl3. A package that does not depend on openssl3
+itself cannot import the constant, so it spells the literal:
+
+```dart
+final lib = DynamicLibrary.codeAsset(
+  'package:openssl3/src/third_party/openssl.g.dart',
+);
+```
+
 ## Versions and pinning
 
 | You write | You get |

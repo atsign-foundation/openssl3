@@ -15,6 +15,7 @@
 library;
 
 export 'src/capabilities.dart';
+export 'src/code_asset_id.dart';
 export 'src/errors.dart';
 export 'src/third_party/openssl.g.dart';
 export 'src/third_party/unbound_symbols.g.dart';
