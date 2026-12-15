@@ -80,7 +80,7 @@ By hand:
 <!-- pyml disable-num-lines 4 md013-->
 ```sh
 dart run tool/bin/check_upstream.dart                # report
-dart run tool/bin/check_upstream.dart --apply        # submodule, version, symbols, bindings, changelog
+dart run tool/bin/check_upstream.dart --apply        # submodule, version, symbols, bindings, changelog, manifest
 dart run tool/bin/build_openssl.dart <host-target>   # rebuild out/
 cd packages/openssl3 && dart test
 ```
@@ -91,6 +91,11 @@ consistent with OpenSSL's 3.x API/ABI compatibility promise (ADR-0010).
 
 Review the diff of `symbols.dart` and `unbound_symbols.g.dart`: added symbols
 are expected, removed ones need a CHANGELOG note.
+
+The bump also resets `lib/src/manifest.dart` to "no release yet" for the new
+OpenSSL version (`write_manifest.dart --unreleased`): no tag, no hashes. Until
+the release's hashes PR replaces it, a checkout of `trunk` cannot download a
+library and needs `test_directory`, `local_path`, `local_build` or `system`.
 
 ## Changing the native build
 
@@ -116,6 +121,8 @@ Hashes never enter the repository by hand.
    **draft** GitHub release with the binaries and `manifest.json`,
    regenerates `lib/src/manifest.dart` from the uploaded bytes and opens the
    PR `chore(release): pin v3.5.8-1 asset hashes` (label `release-hashes`).
+   Until this PR merges after an OpenSSL bump, `manifest.dart` is the "no
+   release yet" file the bump wrote, so trunk cannot download a library.
 4. Review and merge that PR. `release-check` then re-downloads the release
    assets, verifies every one's provenance attestation (`gh attestation
    verify`, signer `build-natives.yml` at that tag), asserts `manifest.dart`

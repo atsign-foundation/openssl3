@@ -2,6 +2,7 @@
 /// bindings for the complete public libcrypto API (ADR-0008).
 ///
 ///     dart run tool/bin/generate_bindings.dart [--build-dir DIR] [--check]
+///     dart run tool/bin/generate_bindings.dart --headers-only
 ///
 /// Inputs:
 /// - the OpenSSL source tree (`third_party/openssl`, for the static headers,
@@ -10,6 +11,7 @@
 ///   (`include/openssl/configuration.h` and friends). By default the host
 ///   target's directory under `.dart_tool/openssl_build/` is used; if absent
 ///   `perl Configure … && make build_generated` runs into it.
+///   `--headers-only` does just that and prints the directory.
 ///
 /// What it does:
 /// 1. Assembles a temporary include tree from static + generated headers,
@@ -132,6 +134,11 @@ Future<void> main(List<String> args) async {
       defaultsTo: 'packages/openssl3/lib/src/third_party/openssl.g.dart',
     )
     ..addFlag('check', negatable: false, help: 'Fail if output is stale')
+    ..addFlag(
+      'headers-only',
+      negatable: false,
+      help: 'Only configure the build dir and print it; generate nothing',
+    )
     ..addFlag('verbose', abbr: 'v', negatable: false);
   final opts = parser.parse(args);
 
@@ -145,6 +152,10 @@ Future<void> main(List<String> args) async {
     source,
     opts.option('build-dir'),
   );
+  if (opts.flag('headers-only')) {
+    stdout.writeln(buildDir.path);
+    return;
+  }
   final scratch = Directory.systemTemp.createTempSync('openssl3_ffigen_');
   try {
     final include = _assembleIncludeTree(source, buildDir, scratch);

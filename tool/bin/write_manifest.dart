@@ -3,6 +3,12 @@
 ///
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0 --assert
+///     dart run tool/bin/write_manifest.dart --unreleased \
+///         --openssl-version 3.5.10 --openssl-commit <sha>
+///
+/// `--unreleased` reads no sidecars: it writes the "no release yet" manifest
+/// (no tag, no assets, no tarball hash) for an OpenSSL version, the state of
+/// every commit between an OpenSSL bump and its release.
 ///
 /// `--assert` (used by the release gate, ADR-0007) fails if the committed
 /// `manifest.dart` differs from what this run would generate, instead of
@@ -32,6 +38,13 @@ Future<void> main(List<String> args) async {
     )
     ..addFlag('assert', negatable: false, help: 'Verify instead of writing')
     ..addFlag(
+      'unreleased',
+      negatable: false,
+      help: 'Write the "no release yet" manifest; reads no sidecars',
+    )
+    ..addOption('openssl-version', help: 'With --unreleased, e.g. 3.5.10')
+    ..addOption('openssl-commit', help: 'With --unreleased, the source commit')
+    ..addFlag(
       'require-all',
       negatable: false,
       help: 'Fail unless every supported target has an asset',
@@ -39,6 +52,35 @@ Future<void> main(List<String> args) async {
   final opts = parser.parse(args);
   final out = Directory(opts.option('out')!);
   final tag = opts.option('tag');
+
+  if (opts.flag('unreleased')) {
+    final version = opts.option('openssl-version');
+    final commit = opts.option('openssl-commit');
+    if (version == null ||
+        commit == null ||
+        tag != null ||
+        opts.flag('assert')) {
+      stderr.writeln(
+        '--unreleased needs --openssl-version and --openssl-commit, and '
+        'takes neither --tag nor --assert',
+      );
+      exit(64);
+    }
+    final dartFile = File(opts.option('dart-output')!);
+    dartFile.writeAsStringSync(
+      _renderDart(
+        Manifest(
+          releaseTag: null,
+          opensslVersion: version,
+          opensslCommit: commit,
+          sourceTarballSha256: null,
+          assets: {},
+        ),
+      ),
+    );
+    stdout.writeln('Wrote ${dartFile.path} (no release yet, OpenSSL $version)');
+    return;
+  }
 
   final sidecars =
       out
@@ -180,21 +222,24 @@ String _renderDart(Manifest m) {
     ..writeln('  releaseTag: releaseTag,')
     ..writeln("  opensslVersion: '${m.opensslVersion}',")
     ..writeln('  opensslCommit: ${_lit(m.opensslCommit)},')
-    ..writeln('  sourceTarballSha256: ${_lit(m.sourceTarballSha256)},')
-    ..writeln('  assets: {');
-  for (final name in m.assets.keys.toList()..sort()) {
-    final a = m.assets[name]!;
-    b
-      ..writeln("    '$name': AssetInfo(")
-      ..writeln("      file: '$name',")
-      ..writeln("      sha256: '${a.sha256}',")
-      ..writeln('      size: ${a.size},')
-      ..writeln("      target: '${a.target}',")
-      ..writeln('    ),');
+    ..writeln('  sourceTarballSha256: ${_lit(m.sourceTarballSha256)},');
+  if (m.assets.isEmpty) {
+    b.writeln('  assets: {},');
+  } else {
+    b.writeln('  assets: {');
+    for (final name in m.assets.keys.toList()..sort()) {
+      final a = m.assets[name]!;
+      b
+        ..writeln("    '$name': AssetInfo(")
+        ..writeln("      file: '$name',")
+        ..writeln("      sha256: '${a.sha256}',")
+        ..writeln('      size: ${a.size},')
+        ..writeln("      target: '${a.target}',")
+        ..writeln('    ),');
+    }
+    b.writeln('  },');
   }
-  b
-    ..writeln('  },')
-    ..writeln(');');
+  b.writeln(');');
   return b.toString();
 }
 
