@@ -112,16 +112,27 @@ at <https://docs.openssl.org/3.5/man3/>.
 
 ### The code-asset id
 
-The id of the bundled library, `codeAssetId`
-(`package:openssl3/src/third_party/openssl.g.dart`), is public API and will not
-change without a major version. Any package can open the library through it as
-long as the app depends on openssl3. A package that does not depend on openssl3
-itself cannot import the constant, so it spells the literal:
+The id of the bundled library is the constant `codeAssetId`, whose value is
+`package:openssl3/src/third_party/openssl.g.dart`. It is public API and will
+not change without a major version. Any package can use it as long as the app
+depends on openssl3.
+
+From Dart 3.14, `DynamicLibrary.codeAsset` opens the library:
 
 ```dart
-final lib = DynamicLibrary.codeAsset(
-  'package:openssl3/src/third_party/openssl.g.dart',
-);
+final lib = DynamicLibrary.codeAsset(codeAssetId);
+```
+
+A package that does not depend on openssl3 itself cannot import the constant,
+so it spells the literal. From the package's Dart 3.10 floor, a `Native`
+annotation takes the id too:
+
+```dart
+@Native<UnsignedLong Function()>(
+  symbol: 'OpenSSL_version_num',
+  assetId: 'package:openssl3/src/third_party/openssl.g.dart',
+)
+external int openSslVersionNum();
 ```
 
 ## Versions and pinning
@@ -230,6 +241,20 @@ The library is opened by that full path, so `ldconfig`, `LD_LIBRARY_PATH` and
 a `.deb` should use one of the last two layouts. Bundles are per architecture:
 build the Raspberry Pi package on `linux-arm`/`linux-arm64`, not on your laptop.
 
+### Building from a git checkout
+
+Between an OpenSSL bump and its release, `lib/src/manifest.dart` names no
+release, so the hook cannot download a library for a checkout of this
+repository (or a `git:` dependency on it). Use one of:
+
+- `test_directory`: a directory holding a library built with
+  `dart run tool/bin/build_openssl.dart <target>` and its `.json` sidecar (this
+  repository's workspace sets it to `out`);
+- `local_path` with `local_path_unverified: true`: a library you built or
+  downloaded;
+- `local_build` with `source_path`: compile an OpenSSL source tree (below);
+- `system`: the operating system's libcrypto.
+
 ### Building from source (`local_build`)
 
 ```yaml
@@ -254,11 +279,21 @@ Every release asset carries a provenance attestation made by this repository's
 `build-natives.yml` workflow. To check a library you downloaded yourself:
 
 ```sh
-gh attestation verify <file> --repo atsign-foundation/openssl3
+gh attestation verify <file> \
+  --repo atsign-foundation/openssl3 \
+  --signer-workflow atsign-foundation/openssl3/.github/workflows/build-natives.yml \
+  --source-ref refs/tags/<tag>
 ```
 
-Releases built before the repository moved carry the previous owner's
-attestation, so verify those with `--owner cconstab` in place of `--repo`.
+Releases v3.5.8-4 and earlier were built before the repository moved and carry
+the previous owner's attestation, so verify those with:
+
+```sh
+gh attestation verify <file> \
+  --owner cconstab \
+  --signer-workflow cconstab/openssl3/.github/workflows/build-natives.yml \
+  --source-ref refs/tags/<tag>
+```
 
 ## Symbol-clash avoidance
 

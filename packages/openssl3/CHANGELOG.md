@@ -8,8 +8,8 @@ Versions follow the bundled OpenSSL: `<openssl version>+<package build>`
 - Update bundled OpenSSL to 3.5.10 ([release notes](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10)).
 - Regenerated `symbols.dart` and the `@Native` bindings.
 - New public constant `codeAssetId`, the id of the bundled library, so
-  `DynamicLibrary.codeAsset(codeAssetId)` opens it from any package. It will not
-  change without a major version.
+  `DynamicLibrary.codeAsset(codeAssetId)` (Dart 3.14 or later) opens it from
+  any package. It will not change without a major version.
 - The default download address and the package links now name
   `atsign-foundation/openssl3`.
 

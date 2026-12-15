@@ -28,15 +28,19 @@ Inside this repository the workspace root `pubspec.yaml` points the hook at
 `out/` (`hooks: user_defines: openssl3: test_directory: out`) so that tests and
 examples exercise freshly built binaries. On a fresh clone `out/` is empty and
 the hook warns and emits **no** library (any native call would then fail).
-Either build your host target as above, or fetch the released build instead of
-compiling (no toolchain needed):
+Build your host target as above. Once a release matches the pubspec version,
+you can fetch that release's build instead of compiling (no toolchain needed;
+use its tag, spelled with a dash, e.g. `v3.5.8-4`):
 
 ```sh
-gh release download v3.5.8-1 --pattern 'libopenssl3_crypto.x64.linux.so*' --dir out
+gh release download <tag> --pattern 'libopenssl3_crypto.x64.linux.so*' --dir out
 ```
 
 The pattern must match both the library and its `.json` sidecar; the hook
-verifies the file against the sidecar's sha256.
+verifies the file against the sidecar's sha256. Never use another version's
+release: the bindings would not match the library. Until a release for the
+pubspec version exists (after an OpenSSL bump, before its release), build your
+host target.
 
 ## Before every commit
 
@@ -53,8 +57,9 @@ formats its output the same way, so regenerate bindings with that SDK too.
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
 (`feat:`, `fix:`, `ci:`, `docs:`, `chore(openssl):` …). Keep them small and
 reviewable. Never hand-edit generated files (`lib/src/symbols.dart`,
-`lib/src/third_party/*.g.dart`, `lib/src/manifest.dart`); CI checks they match
-their generators.
+`lib/src/third_party/*.g.dart`, `lib/src/manifest.dart`). CI checks that
+`symbols.dart` and the bindings match their generators; `release-check` asserts
+that `manifest.dart` matches the release's assets.
 
 ## Repository tour
 
@@ -95,7 +100,8 @@ are expected, removed ones need a CHANGELOG note.
 The bump also resets `lib/src/manifest.dart` to "no release yet" for the new
 OpenSSL version (`write_manifest.dart --unreleased`): no tag, no hashes. Until
 the release's hashes PR replaces it, a checkout of `trunk` cannot download a
-library and needs `test_directory`, `local_path`, `local_build` or `system`.
+library and needs `test_directory`, `local_path` (with
+`local_path_unverified: true`), `local_build` (with `source_path`) or `system`.
 
 ## Changing the native build
 
