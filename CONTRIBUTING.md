@@ -8,7 +8,9 @@ in [code_of_conduct.md](code_of_conduct.md); security reports go through
 
 ## Prerequisites
 
-- Dart SDK ≥ 3.10 (Flutter ≥ 3.38 for the Flutter example).
+- Dart SDK ≥ 3.10 to use the package; ≥ 3.14 to run its tests
+  (`test/ffi/code_asset_test.dart` calls `DynamicLibrary.codeAsset`). Flutter
+  ≥ 3.38 for the Flutter example.
 - To build the native library locally: Perl 5, `make`, and the platform C
   toolchain (Xcode CLT on macOS, gcc on Linux, MSVC + NASM on Windows). Consumers
   of the published package never need these; only this repository does.

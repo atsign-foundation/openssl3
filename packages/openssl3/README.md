@@ -123,17 +123,21 @@ From Dart 3.14, `DynamicLibrary.codeAsset` opens the library:
 final lib = DynamicLibrary.codeAsset(codeAssetId);
 ```
 
-A package that does not depend on openssl3 itself cannot import the constant,
-so it spells the literal. From the package's Dart 3.10 floor, a `Native`
-annotation takes the id too:
+On Dart 3.10 to 3.13 (openssl3 itself needs 3.10), a `Native` annotation takes
+the id instead:
 
 ```dart
 @Native<UnsignedLong Function()>(
   symbol: 'OpenSSL_version_num',
-  assetId: 'package:openssl3/src/third_party/openssl.g.dart',
+  assetId: codeAssetId,
 )
 external int openSslVersionNum();
 ```
+
+A package that does not depend on openssl3 itself cannot import the constant,
+so it spells the literal. Take care with it: `DynamicLibrary.codeAsset` throws
+on an id no asset has, but a `Native` annotation with a wrong id falls back to
+whatever library in the process exports the symbol.
 
 ## Versions and pinning
 

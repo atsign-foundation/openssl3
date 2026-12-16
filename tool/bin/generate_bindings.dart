@@ -9,8 +9,9 @@
 ///   `util/libcrypto.num` and `doc/man3/*.pod`);
 /// - a configured build directory holding the *generated* headers
 ///   (`include/openssl/configuration.h` and friends). By default the host
-///   target's directory under `.dart_tool/openssl_build/` is used; if absent
-///   `perl Configure … && make build_generated` runs into it.
+///   target's directory under `.dart_tool/openssl_build/` is used; if absent,
+///   or configured for another OpenSSL version, `perl Configure … && make
+///   build_generated` runs into it.
 ///   `--headers-only` does just that and prints the directory.
 ///
 /// What it does:

@@ -8,7 +8,8 @@
 /// `--unreleased` reads no sidecars: it writes the "no release yet" manifest
 /// (no tag, no assets, no tarball hash) for the OpenSSL in `third_party/openssl`
 /// (its `VERSION.dat` and checked-out commit), the state of every commit
-/// between an OpenSSL bump and its release. It takes no other option.
+/// between an OpenSSL bump and its release. Of the other options it takes only
+/// `--dart-output`.
 ///
 /// `--assert` (used by the release gate, ADR-0007) fails if the committed
 /// `manifest.dart` differs from what this run would generate, instead of
@@ -53,12 +54,13 @@ Future<void> main(List<String> args) async {
 
   if (opts.flag('unreleased')) {
     if (tag != null ||
+        opts.wasParsed('out') ||
         opts.flag('assert') ||
         opts.flag('require-all') ||
         opts.option('source-tarball-sha256') != null) {
       stderr.writeln(
-        '--unreleased takes none of --tag, --assert, --require-all and '
-        '--source-tarball-sha256',
+        '--unreleased takes none of --out, --tag, --assert, --require-all '
+        'and --source-tarball-sha256',
       );
       exit(64);
     }
