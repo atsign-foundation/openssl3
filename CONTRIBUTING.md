@@ -8,7 +8,9 @@ in [code_of_conduct.md](code_of_conduct.md); security reports go through
 
 ## Prerequisites
 
-- Dart SDK ≥ 3.10 (Flutter ≥ 3.38 for the Flutter example).
+- Dart SDK ≥ 3.10 to use the package; ≥ 3.14 to run its tests
+  (`test/ffi/code_asset_test.dart` calls `DynamicLibrary.codeAsset`). Flutter
+  ≥ 3.38 for the Flutter example.
 - To build the native library locally: Perl 5, `make`, and the platform C
   toolchain (Xcode CLT on macOS, gcc on Linux, MSVC + NASM on Windows). Consumers
   of the published package never need these; only this repository does.
@@ -28,15 +30,19 @@ Inside this repository the workspace root `pubspec.yaml` points the hook at
 `out/` (`hooks: user_defines: openssl3: test_directory: out`) so that tests and
 examples exercise freshly built binaries. On a fresh clone `out/` is empty and
 the hook warns and emits **no** library (any native call would then fail).
-Either build your host target as above, or fetch the released build instead of
-compiling (no toolchain needed):
+Build your host target as above. Once a release matches the pubspec version,
+you can fetch that release's build instead of compiling (no toolchain needed;
+use its tag, spelled with a dash, e.g. `v3.5.8-4`):
 
 ```sh
-gh release download v3.5.8-1 --pattern 'libopenssl3_crypto.x64.linux.so*' --dir out
+gh release download <tag> --pattern 'libopenssl3_crypto.x64.linux.so*' --dir out
 ```
 
 The pattern must match both the library and its `.json` sidecar; the hook
-verifies the file against the sidecar's sha256.
+verifies the file against the sidecar's sha256. Never use another version's
+release: the bindings would not match the library. Until a release for the
+pubspec version exists (after an OpenSSL bump, before its release), build your
+host target.
 
 ## Before every commit
 
@@ -53,8 +59,9 @@ formats its output the same way, so regenerate bindings with that SDK too.
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
 (`feat:`, `fix:`, `ci:`, `docs:`, `chore(openssl):` …). Keep them small and
 reviewable. Never hand-edit generated files (`lib/src/symbols.dart`,
-`lib/src/third_party/*.g.dart`, `lib/src/manifest.dart`); CI checks they match
-their generators.
+`lib/src/third_party/*.g.dart`, `lib/src/manifest.dart`). CI checks that
+`symbols.dart` and the bindings match their generators; `release-check` asserts
+that `manifest.dart` matches the release's assets.
 
 ## Repository tour
 
@@ -80,7 +87,7 @@ By hand:
 <!-- pyml disable-num-lines 4 md013-->
 ```sh
 dart run tool/bin/check_upstream.dart                # report
-dart run tool/bin/check_upstream.dart --apply        # submodule, version, symbols, bindings, changelog
+dart run tool/bin/check_upstream.dart --apply        # submodule, version, symbols, bindings, changelog, manifest
 dart run tool/bin/build_openssl.dart <host-target>   # rebuild out/
 cd packages/openssl3 && dart test
 ```
@@ -91,6 +98,12 @@ consistent with OpenSSL's 3.x API/ABI compatibility promise (ADR-0010).
 
 Review the diff of `symbols.dart` and `unbound_symbols.g.dart`: added symbols
 are expected, removed ones need a CHANGELOG note.
+
+The bump also resets `lib/src/manifest.dart` to "no release yet" for the new
+OpenSSL version (`write_manifest.dart --unreleased`): no tag, no hashes. Until
+the release's hashes PR replaces it, a checkout of `trunk` cannot download a
+library and needs `test_directory`, `local_path` (with
+`local_path_unverified: true`), `local_build` (with `source_path`) or `system`.
 
 ## Changing the native build
 
@@ -116,6 +129,8 @@ Hashes never enter the repository by hand.
    **draft** GitHub release with the binaries and `manifest.json`,
    regenerates `lib/src/manifest.dart` from the uploaded bytes and opens the
    PR `chore(release): pin v3.5.8-1 asset hashes` (label `release-hashes`).
+   Until this PR merges after an OpenSSL bump, `manifest.dart` is the "no
+   release yet" file the bump wrote, so trunk cannot download a library.
 4. Review and merge that PR. `release-check` then re-downloads the release
    assets, verifies every one's provenance attestation (`gh attestation
    verify`, signer `build-natives.yml` at that tag), asserts `manifest.dart`

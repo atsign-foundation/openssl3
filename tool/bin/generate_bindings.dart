@@ -2,14 +2,17 @@
 /// bindings for the complete public libcrypto API (ADR-0008).
 ///
 ///     dart run tool/bin/generate_bindings.dart [--build-dir DIR] [--check]
+///     dart run tool/bin/generate_bindings.dart --headers-only
 ///
 /// Inputs:
 /// - the OpenSSL source tree (`third_party/openssl`, for the static headers,
 ///   `util/libcrypto.num` and `doc/man3/*.pod`);
 /// - a configured build directory holding the *generated* headers
 ///   (`include/openssl/configuration.h` and friends). By default the host
-///   target's directory under `.dart_tool/openssl_build/` is used; if absent
-///   `perl Configure … && make build_generated` runs into it.
+///   target's directory under `.dart_tool/openssl_build/` is used; if absent,
+///   or configured for another OpenSSL version, `perl Configure … && make
+///   build_generated` runs into it.
+///   `--headers-only` does just that and prints the directory.
 ///
 /// What it does:
 /// 1. Assembles a temporary include tree from static + generated headers,
@@ -132,6 +135,11 @@ Future<void> main(List<String> args) async {
       defaultsTo: 'packages/openssl3/lib/src/third_party/openssl.g.dart',
     )
     ..addFlag('check', negatable: false, help: 'Fail if output is stale')
+    ..addFlag(
+      'headers-only',
+      negatable: false,
+      help: 'Only configure the build dir and print it; generate nothing',
+    )
     ..addFlag('verbose', abbr: 'v', negatable: false);
   final opts = parser.parse(args);
 
@@ -145,6 +153,10 @@ Future<void> main(List<String> args) async {
     source,
     opts.option('build-dir'),
   );
+  if (opts.flag('headers-only')) {
+    stdout.writeln(buildDir.path);
+    return;
+  }
   final scratch = Directory.systemTemp.createTempSync('openssl3_ffigen_');
   try {
     final include = _assembleIncludeTree(source, buildDir, scratch);
@@ -194,7 +206,8 @@ Future<void> main(List<String> args) async {
 }
 
 /// Returns a build directory containing `include/openssl/configuration.h`,
-/// running Configure for the host if needed.
+/// running Configure for the host if there is none or the existing one was
+/// configured from a different OpenSSL version than [source].
 Future<Directory> _ensureGeneratedHeaders(
   Directory source,
   String? explicit,
@@ -216,7 +229,11 @@ Future<Directory> _ensureGeneratedHeaders(
   final dir = Directory(
     p.join('.dart_tool', 'openssl_build', host.id),
   ).absolute;
-  if (_hasGeneratedHeaders(dir)) return dir;
+  if (_hasGeneratedHeaders(dir) &&
+      _configuredVersion(dir) == _sourceVersion(source)) {
+    return dir;
+  }
+  if (dir.existsSync()) dir.deleteSync(recursive: true);
   dir.createSync(recursive: true);
   await run(
     'perl',
@@ -231,6 +248,26 @@ Future<Directory> _ensureGeneratedHeaders(
   );
   await run('make', ['build_generated'], workingDirectory: dir, quiet: true);
   return dir;
+}
+
+/// `MAJOR.MINOR.PATCH` of the OpenSSL source tree.
+String _sourceVersion(Directory source) {
+  final lines = File(p.join(source.path, 'VERSION.dat')).readAsLinesSync();
+  String get(String k) =>
+      lines.firstWhere((l) => l.startsWith('$k=')).split('=')[1].trim();
+  return '${get('MAJOR')}.${get('MINOR')}.${get('PATCH')}';
+}
+
+/// The `OPENSSL_VERSION_STR` of the headers a build directory was configured
+/// from, or `null` if it does not name one.
+String? _configuredVersion(Directory buildDir) {
+  final header = File(
+    p.join(buildDir.path, 'include', 'openssl', 'opensslv.h'),
+  );
+  if (!header.existsSync()) return null;
+  return RegExp(
+    r'OPENSSL_VERSION_STR\s+"([^"]+)"',
+  ).firstMatch(header.readAsStringSync())?[1];
 }
 
 bool _hasGeneratedHeaders(Directory buildDir) => File(

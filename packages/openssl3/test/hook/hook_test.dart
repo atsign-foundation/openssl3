@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:crypto/crypto.dart';
 import 'package:hooks/hooks.dart';
+import 'package:openssl3/openssl3.dart' show codeAssetId;
 import 'package:openssl3/src/hook/binary_source.dart';
 import 'package:openssl3/src/hook/download.dart';
 import 'package:openssl3/src/hook/manifest_model.dart';
@@ -157,14 +158,14 @@ void main() {
   });
 
   group('BinarySource.forInput', () {
-    test('defaults to the GitHub release with the compiled-in manifest', () {
+    test('the hook downloads from atsign-foundation by default', () {
       final source = BinarySource.forInput(makeInput(temp: temp));
       expect(source, isA<PrecompiledFromRelease>());
       final release = source as PrecompiledFromRelease;
       expect(release.urlPattern, defaultUrlPattern);
       expect(
         release.downloadUri('x.dylib').toString(),
-        'https://github.com/cconstab/openssl3/releases/download/'
+        'https://github.com/atsign-foundation/openssl3/releases/download/'
         '${compiledInManifest.releaseTag}/x.dylib',
         reason: 'the URL names whichever release tag is compiled in',
       );
@@ -701,7 +702,7 @@ void main() {
         ),
         check: (input, output) {
           final asset = output.assets.code.single;
-          expect(asset.id, 'package:openssl3/$codeAssetName');
+          expect(asset.id, codeAssetId);
           expect(
             asset.linkMode,
             isA<DynamicLoadingSystem>().having(
@@ -742,7 +743,7 @@ void main() {
           ),
           check: (input, output) {
             final asset = output.assets.code.single;
-            expect(asset.id, 'package:openssl3/$codeAssetName');
+            expect(asset.id, codeAssetId);
             expect(asset.linkMode, isA<DynamicLoadingBundled>());
             final file = File.fromUri(asset.file!);
             expect(p.basename(file.path), host!.installedFileName);

@@ -3,6 +3,13 @@
 ///
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0
 ///     dart run tool/bin/write_manifest.dart --out out --tag v0.1.0 --assert
+///     dart run tool/bin/write_manifest.dart --unreleased
+///
+/// `--unreleased` reads no sidecars: it writes the "no release yet" manifest
+/// (no tag, no assets, no tarball hash) for the OpenSSL in `third_party/openssl`
+/// (its `VERSION.dat` and checked-out commit), the state of every commit
+/// between an OpenSSL bump and its release. Of the other options it takes only
+/// `--dart-output`.
 ///
 /// `--assert` (used by the release gate, ADR-0007) fails if the committed
 /// `manifest.dart` differs from what this run would generate, instead of
@@ -32,6 +39,11 @@ Future<void> main(List<String> args) async {
     )
     ..addFlag('assert', negatable: false, help: 'Verify instead of writing')
     ..addFlag(
+      'unreleased',
+      negatable: false,
+      help: 'Write the "no release yet" manifest; reads no sidecars',
+    )
+    ..addFlag(
       'require-all',
       negatable: false,
       help: 'Fail unless every supported target has an asset',
@@ -39,6 +51,28 @@ Future<void> main(List<String> args) async {
   final opts = parser.parse(args);
   final out = Directory(opts.option('out')!);
   final tag = opts.option('tag');
+
+  if (opts.flag('unreleased')) {
+    if (tag != null ||
+        opts.wasParsed('out') ||
+        opts.flag('assert') ||
+        opts.flag('require-all') ||
+        opts.option('source-tarball-sha256') != null) {
+      stderr.writeln(
+        '--unreleased takes none of --out, --tag, --assert, --require-all '
+        'and --source-tarball-sha256',
+      );
+      exit(64);
+    }
+    final dartFile = File(opts.option('dart-output')!);
+    final manifest = _unreleasedManifest(Directory('third_party/openssl'));
+    dartFile.writeAsStringSync(_renderDart(manifest));
+    stdout.writeln(
+      'Wrote ${dartFile.path} (no release yet, '
+      'OpenSSL ${manifest.opensslVersion})',
+    );
+    return;
+  }
 
   final sidecars =
       out
@@ -147,6 +181,29 @@ Future<void> main(List<String> args) async {
   );
 }
 
+Manifest _unreleasedManifest(Directory source) {
+  final lines = File(p.join(source.path, 'VERSION.dat')).readAsLinesSync();
+  String get(String k) =>
+      lines.firstWhere((l) => l.startsWith('$k=')).split('=')[1].trim();
+  final commit = Process.runSync('git', [
+    '-C',
+    source.path,
+    'rev-parse',
+    'HEAD',
+  ]);
+  if (commit.exitCode != 0) {
+    stderr.writeln('git rev-parse HEAD in ${source.path} failed');
+    exit(65);
+  }
+  return Manifest(
+    releaseTag: null,
+    opensslVersion: '${get('MAJOR')}.${get('MINOR')}.${get('PATCH')}',
+    opensslCommit: (commit.stdout as String).trim(),
+    sourceTarballSha256: null,
+    assets: {},
+  );
+}
+
 String _renderDart(Manifest m) {
   final b = StringBuffer()
     ..writeln(
@@ -180,21 +237,24 @@ String _renderDart(Manifest m) {
     ..writeln('  releaseTag: releaseTag,')
     ..writeln("  opensslVersion: '${m.opensslVersion}',")
     ..writeln('  opensslCommit: ${_lit(m.opensslCommit)},')
-    ..writeln('  sourceTarballSha256: ${_lit(m.sourceTarballSha256)},')
-    ..writeln('  assets: {');
-  for (final name in m.assets.keys.toList()..sort()) {
-    final a = m.assets[name]!;
-    b
-      ..writeln("    '$name': AssetInfo(")
-      ..writeln("      file: '$name',")
-      ..writeln("      sha256: '${a.sha256}',")
-      ..writeln('      size: ${a.size},')
-      ..writeln("      target: '${a.target}',")
-      ..writeln('    ),');
+    ..writeln('  sourceTarballSha256: ${_lit(m.sourceTarballSha256)},');
+  if (m.assets.isEmpty) {
+    b.writeln('  assets: {},');
+  } else {
+    b.writeln('  assets: {');
+    for (final name in m.assets.keys.toList()..sort()) {
+      final a = m.assets[name]!;
+      b
+        ..writeln("    '$name': AssetInfo(")
+        ..writeln("      file: '$name',")
+        ..writeln("      sha256: '${a.sha256}',")
+        ..writeln('      size: ${a.size},')
+        ..writeln("      target: '${a.target}',")
+        ..writeln('    ),');
+    }
+    b.writeln('  },');
   }
-  b
-    ..writeln('  },')
-    ..writeln(');');
+  b.writeln(');');
   return b.toString();
 }
 

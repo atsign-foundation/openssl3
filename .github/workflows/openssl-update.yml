@@ -2,8 +2,9 @@ name: Watch upstream OpenSSL releases
 
 # Weekly: if a newer openssl-3.5.x (or the line given on manual dispatch) tag
 # exists, bump the submodule, version, generated symbols/bindings and
-# changelog, and open a PR. Normal CI validates the PR; merging + tagging then
-# follows the release flow (ADR-0007, ADR-0010).
+# changelog, reset lib/src/manifest.dart to "no release yet", and open a PR.
+# Normal CI validates the PR; merging + tagging then follows the release flow
+# (ADR-0007, ADR-0010).
 
 on:
   schedule:
@@ -44,13 +45,13 @@ jobs:
           set -o pipefail
           args=(--apply)
           if [ -n "$LINE" ]; then args+=(--line "$LINE"); fi
-          dart run tool/bin/check_upstream.dart "${args[@]}" | tee bump.log
-          grep -E '^(updated|new_version|new_tag|release_notes)=' bump.log >> "$GITHUB_OUTPUT" || true
+          dart run tool/bin/check_upstream.dart "${args[@]}" | tee "$RUNNER_TEMP/bump.log"
+          grep -E '^(updated|new_version|new_tag|release_notes)=' "$RUNNER_TEMP/bump.log" >> "$GITHUB_OUTPUT" || true
       - name: Run tests against the bumped sources
         if: steps.bump.outputs.updated == 'true'
         run: |
           dart run tool/bin/build_openssl.dart linux-x64 --out out
-          dart analyze --fatal-infos
+          dart analyze --fatal-infos packages tool example/cli example/e2e
           cd packages/openssl3 && dart test
       - name: Open pull request
         if: steps.bump.outputs.updated == 'true'
@@ -62,7 +63,8 @@ jobs:
             chore(openssl): bump bundled OpenSSL to ${{ steps.bump.outputs.new_version }}
 
             Submodule -> ${{ steps.bump.outputs.new_tag }}; regenerated symbols.dart
-            and @Native bindings; package version ${{ steps.bump.outputs.new_version }}+1.
+            and the Native bindings; manifest.dart reset to no release yet;
+            package version ${{ steps.bump.outputs.new_version }}+1.
           title: 'chore(openssl): bump bundled OpenSSL to ${{ steps.bump.outputs.new_version }}'
           body: |
             Upstream tag `${{ steps.bump.outputs.new_tag }}` is newer than the pinned submodule.
@@ -70,8 +72,9 @@ jobs:
             - Release notes: ${{ steps.bump.outputs.release_notes }}
             - Package version: `${{ steps.bump.outputs.new_version }}+1` (ADR-0010)
             - Regenerated: `lib/src/symbols.dart`, `lib/src/third_party/openssl.g.dart`, `unbound_symbols.g.dart`
+            - `lib/src/manifest.dart` reset to no release yet; trunk cannot download a library until the release-hashes PR
             - CHANGELOG entry added
 
-            Review the generated diff (new/removed symbols), then merge. Tag `v${{ steps.bump.outputs.new_version }}+1`
+            Review the generated diff (new/removed symbols), then merge. Tag `v${{ steps.bump.outputs.new_version }}-1`
             to build natives and cut the release (see CONTRIBUTING.md).
           labels: openssl-update, dependencies
