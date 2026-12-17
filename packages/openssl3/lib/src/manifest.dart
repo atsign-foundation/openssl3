@@ -9,12 +9,109 @@
 
 import 'hook/manifest_model.dart';
 
-const String? releaseTag = null;
+const String releaseTag = 'v3.5.10-1';
 
 const Manifest compiledInManifest = Manifest(
   releaseTag: releaseTag,
   opensslVersion: '3.5.10',
   opensslCommit: '938b2b47eb2a7c2d12fd0f23aa14b560249883ca',
-  sourceTarballSha256: null,
-  assets: {},
+  sourceTarballSha256: '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03',
+  assets: {
+    'libopenssl3_crypto.arm.android.so': AssetInfo(
+      file: 'libopenssl3_crypto.arm.android.so',
+      sha256: 'c8caac7765ddd92ecac15a96429e5cbb76be53ba3bee41da37bd5d3607e2b1f2',
+      size: 4802848,
+      target: 'android-arm',
+    ),
+    'libopenssl3_crypto.arm.linux.so': AssetInfo(
+      file: 'libopenssl3_crypto.arm.linux.so',
+      sha256: '1a2eb32c232ea53dc84b0f8c7eab6f70a5682b5ed4e281eadd3245f6340fc8bf',
+      size: 4056512,
+      target: 'linux-arm',
+    ),
+    'libopenssl3_crypto.arm64.android.so': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.android.so',
+      sha256: 'e34f497a9c94668c755b193a63591539333b5cd5079b9ca821698812d3dccf4b',
+      size: 6504152,
+      target: 'android-arm64',
+    ),
+    'libopenssl3_crypto.arm64.ios.dylib': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.ios.dylib',
+      sha256: '49fc812d4c8eb9b68b5420b9a25e8dbbd670b1a58d8fd0efe40a50e9875dca71',
+      size: 4858928,
+      target: 'ios-arm64',
+    ),
+    'libopenssl3_crypto.arm64.ios_sim.dylib': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.ios_sim.dylib',
+      sha256: '8311a464012ea5a8bc98469fcb5872b35873a1699b0370fc31b8bb095935e08d',
+      size: 4858816,
+      target: 'ios_sim-arm64',
+    ),
+    'libopenssl3_crypto.arm64.linux.so': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.linux.so',
+      sha256: 'ce2919fba224092b55c82b3eaee8fa75692e6ee1fa8872bcfd74b2871ffcd745',
+      size: 6873312,
+      target: 'linux-arm64',
+    ),
+    'libopenssl3_crypto.arm64.linux_musl.so': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.linux_musl.so',
+      sha256: '189e5c1c3cb6b21aec6eb70c62900c14d5c40c90a72f9638dddce40ed8df34a2',
+      size: 6805256,
+      target: 'linux_musl-arm64',
+    ),
+    'libopenssl3_crypto.arm64.macos.dylib': AssetInfo(
+      file: 'libopenssl3_crypto.arm64.macos.dylib',
+      sha256: 'fcec638ba03b5f752a60a158acf13cc22b11e357123642498a77b40d7a185f73',
+      size: 4859536,
+      target: 'macos-arm64',
+    ),
+    'libopenssl3_crypto.riscv64.linux.so': AssetInfo(
+      file: 'libopenssl3_crypto.riscv64.linux.so',
+      sha256: '41eb488a812b660abab6f457da880a3aaeabdc7f734bef773141743432f214f2',
+      size: 5485248,
+      target: 'linux-riscv64',
+    ),
+    'libopenssl3_crypto.x64.android.so': AssetInfo(
+      file: 'libopenssl3_crypto.x64.android.so',
+      sha256: 'a7652147eb13782f9ba304c10228097ae0e9c19d6ebf0a7b8821cd7b205814ba',
+      size: 6762872,
+      target: 'android-x64',
+    ),
+    'libopenssl3_crypto.x64.ios_sim.dylib': AssetInfo(
+      file: 'libopenssl3_crypto.x64.ios_sim.dylib',
+      sha256: '52d2aabe826ba5da13977cab55f0f591d212901f9a5c060440ce474a76a237d1',
+      size: 5380256,
+      target: 'ios_sim-x64',
+    ),
+    'libopenssl3_crypto.x64.linux.so': AssetInfo(
+      file: 'libopenssl3_crypto.x64.linux.so',
+      sha256: 'a57fabbc9b494bccc805df0375b19146607db5f70e2500a94d035b03da75deab',
+      size: 7217280,
+      target: 'linux-x64',
+    ),
+    'libopenssl3_crypto.x64.linux_musl.so': AssetInfo(
+      file: 'libopenssl3_crypto.x64.linux_musl.so',
+      sha256: '3e6273305e03c36f32399c6de7cc6377d9f330673671b093f37c92d456b6c2e3',
+      size: 7261144,
+      target: 'linux_musl-x64',
+    ),
+    'libopenssl3_crypto.x64.macos.dylib': AssetInfo(
+      file: 'libopenssl3_crypto.x64.macos.dylib',
+      sha256: '4cf98ecdea589ae035f584c5db42357e35c9c60bafa2c59135e5b4730acabd32',
+      size: 5372960,
+      target: 'macos-x64',
+    ),
+    'openssl3_crypto.arm64.windows.dll': AssetInfo(
+      file: 'openssl3_crypto.arm64.windows.dll',
+      sha256: '33e1fbd41489d68ad118e71192412bb0336eb84c4869c1bd8e8dee0d56af03f3',
+      size: 3979776,
+      target: 'windows-arm64',
+    ),
+    'openssl3_crypto.x64.windows.dll': AssetInfo(
+      file: 'openssl3_crypto.x64.windows.dll',
+      sha256: '9545144a96dbe2a6cc7331e5a685a1aa6eec065e8fcad0e862bde2fdc0203f70',
+      size: 5379584,
+      target: 'windows-x64',
+    ),
+  },
 );
