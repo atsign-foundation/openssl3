@@ -33,7 +33,7 @@ package is, gratefully, a port of that design to OpenSSL.
 dart pub add openssl3        # or: flutter pub add openssl3
 ```
 
-Requires Dart ≥ 3.10 / Flutter ≥ 3.38 (build hooks are stable there). Then
+Requires Dart ≥ 3.10 / Flutter ≥ 3.47 (the `hooks` package needs `meta` 1.19). Then
 build as usual: `flutter run`, `flutter build …`, `dart run`, `dart test`, or
 `dart build cli`. The first build downloads the library for your target
 (≈ 5 MB) into the hook's shared cache; later builds are offline.

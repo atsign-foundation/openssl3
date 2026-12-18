@@ -3,6 +3,11 @@
 Versions follow the bundled OpenSSL: `<openssl version>+<package build>`
 (ADR-0010). Pre-releases are `<openssl version>-dev.<n>`.
 
+## 3.5.10+2
+
+- Requires Flutter 3.47 or later (`code_assets` and `hooks` 2.2). Apps on
+  Flutter 3.41 or 3.44 keep resolving 3.5.10+1.
+
 ## 3.5.10+1
 
 - Update bundled OpenSSL to 3.5.10 ([release notes](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10)).
