@@ -626,8 +626,8 @@ Dependabot cannot do this: its `gitsubmodule` ecosystem tracks branch heads, not
 
 ## 11. Known risks
 
-- `code_assets` 2.0.0 validation is new; sqlite3 pins `>=1.0.0 <3.0.0` — I will do the same and test
-  with both 1.x and 2.x resolutions in CI.
+- `code_assets` 2.0.0 validation is new. From 3.5.10+2 the package requires `code_assets` 2.2, and
+  CI tests the versions `dart pub get` resolves.
 - `@Native` in ffigen 21 is still marked experimental in its README although sqlite3 ships it in
   production; if the config API shifts, only `tool/generate_bindings.dart` changes.
 - A 2.5 MB / 6 900-declaration generated file slows `dart analyze`, dartdoc and IDE indexing for

@@ -6,7 +6,7 @@ Versions follow the bundled OpenSSL: `<openssl version>+<package build>`
 ## 3.5.10+2
 
 - Requires Flutter 3.47 or later (`code_assets` and `hooks` 2.2). Apps on
-  Flutter 3.41 or 3.44 keep resolving 3.5.10+1.
+  earlier Flutter releases keep resolving 3.5.10+1.
 
 ## 3.5.10+1
 
