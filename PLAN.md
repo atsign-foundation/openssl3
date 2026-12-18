@@ -200,7 +200,8 @@ tarball. Rationale in ADR-0006.
   `make libcrypto.a` and the final link with the compiler OpenSSL's own Makefile selected, which
   also covers the shim objects, so `CBuilder` had nothing left to do. Dropping it also removed
   a dependency chain that constrained which Flutter stable releases can resolve the package
-  (hooks ≥ 2.1 → record_use 1.x → meta 1.19, unavailable before Flutter 3.47). `local_build`
+  (hooks ≥ 2.1 → record_use 1.x → meta 1.19, unavailable before Flutter 3.47); from 3.5.10+2
+  the package requires hooks 2.2 anyway. `local_build`
   will reuse `input.config.code.cCompiler` for toolchain discovery when it lands. README
   documents "requires Perl 5 + C toolchain + ~10 minutes".
 
@@ -625,8 +626,8 @@ Dependabot cannot do this: its `gitsubmodule` ecosystem tracks branch heads, not
 
 ## 11. Known risks
 
-- `code_assets` 2.0.0 validation is new; sqlite3 pins `>=1.0.0 <3.0.0` — I will do the same and test
-  with both 1.x and 2.x resolutions in CI.
+- `code_assets` 2.0.0 validation is new. From 3.5.10+2 the package requires `code_assets` 2.2, and
+  CI tests the versions `dart pub get` resolves.
 - `@Native` in ffigen 21 is still marked experimental in its README although sqlite3 ships it in
   production; if the config API shifts, only `tool/generate_bindings.dart` changes.
 - A 2.5 MB / 6 900-declaration generated file slows `dart analyze`, dartdoc and IDE indexing for
@@ -708,5 +709,5 @@ Dependabot cannot do this: its `gitsubmodule` ecosystem tracks branch heads, not
 - Package/pub name `openssl3`; library `libopenssl3_crypto`; user-defines key `openssl3`.
 - Version = bundled OpenSSL version + build (`3.5.8+N`), ADR-0010; first release `3.5.8+1`.
 - Full libcrypto ABI exported and bound (ADR-0008); `native_toolchain_c` not a dependency.
-- `hooks '>=2.0.0 <3.0.0'` so Flutter 3.41/3.44 stable can resolve the package.
+- `hooks ^2.2.0` and `code_assets ^2.2.0` from 3.5.10+2, so Flutter 3.47 or later; earlier releases allowed hooks 2.0 so Flutter 3.41/3.44 stable could resolve the package.
 - Release tags spell the build with a dash (`v3.5.8-1`) because git refs cannot contain `+`.

@@ -50,9 +50,11 @@ BuildInput makeInput({
     targetArchitecture: arch,
     targetOS: os,
     iOS: os == OS.iOS
-        ? IOSCodeConfig(targetSdk: iosSdk, targetVersion: 13)
+        ? IOSCodeConfig(targetSdk: iosSdk, deploymentVersion: AppleVersion(13))
         : null,
-    macOS: os == OS.macOS ? MacOSCodeConfig(targetVersion: 13) : null,
+    macOS: os == OS.macOS
+        ? MacOSCodeConfig(deploymentVersion: AppleVersion(13))
+        : null,
     android: os == OS.android ? AndroidCodeConfig(targetNdkApi: 21) : null,
   ).setupBuildInput(builder);
   return builder.build();
@@ -769,7 +771,9 @@ CodeConfig _hostConfig() {
     linkModePreference: LinkModePreference.dynamic,
     targetArchitecture: Architecture.current,
     targetOS: OS.current,
-    macOS: OS.current == OS.macOS ? MacOSCodeConfig(targetVersion: 13) : null,
+    macOS: OS.current == OS.macOS
+        ? MacOSCodeConfig(deploymentVersion: AppleVersion(13))
+        : null,
   ).setupBuildInput(builder);
   return builder.build().config.code;
 }
