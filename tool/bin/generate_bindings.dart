@@ -161,7 +161,7 @@ Future<void> main(List<String> args) async {
   try {
     final include = _assembleIncludeTree(source, buildDir, scratch);
     final rawOutput = File(p.join(scratch.path, 'openssl.raw.g.dart'));
-    _runFfigen(include, rawOutput);
+    await _runFfigen(include, rawOutput);
     final manual = _manualIndex(Directory(p.join(source.path, 'doc', 'man3')));
     final output = File(opts.option('output')!);
     // Format *inside* the package: dart format picks the package's language
@@ -351,7 +351,7 @@ void _patchOsslSsize(File eOs2) {
   eOs2.writeAsStringSync(s);
 }
 
-void _runFfigen(Directory include, File output) {
+Future<void> _runFfigen(Directory include, File output) {
   final headerDir = Directory(p.join(include.path, 'openssl'));
   final headers =
       headerDir
@@ -373,12 +373,12 @@ void _runFfigen(Directory include, File output) {
     ...abi.unixOnlySymbols,
     ...abi.windowsOnlySymbols,
   };
-  bool public(Declaration d) => !d.originalName.startsWith('_');
+  bool public(DeclNode d) => !d.originalName.startsWith('_');
   final logger = Logger('ffigen');
 
-  FfiGenerator(
+  return FfiGenerator(
     output: Output(
-      dartFile: output.uri,
+      dart: DartOutput(path: output.uri),
       style: const NativeExternalBindings(assetId: _assetId),
       preamble:
           '''
@@ -391,7 +391,7 @@ void _runFfigen(Directory include, File output) {
 // ignore_for_file: type=lint
 // ignore_for_file: deprecated_member_use_from_same_package''',
     ),
-    headers: Headers(
+    input: Input(
       entryPoints: [umbrella.uri],
       // Bind declarations from OpenSSL's own headers only, never from the
       // system headers they pull in.
@@ -405,31 +405,34 @@ void _runFfigen(Directory include, File output) {
         }
         return accepted;
       },
-      compilerOptions: [
-        ...defaultCompilerOpts(logger),
-        '-I${include.path}',
-        // Do not force C mode here: ffigen evaluates macros by compiling a
-        // generated C++ file, which `-xc` would break (all macros vanish).
-      ],
+      // Do not force C mode here: ffigen evaluates macros by compiling a
+      // generated C++ file, which `-xc` would break (all macros vanish).
+      compilerOptions: ['-I${include.path}'],
+      appendCompilerOptions: true,
     ),
-    functions: Functions(
-      include: (d) =>
-          exported.contains(d.originalName) &&
-          !_hostDependentFunctions.contains(d.originalName),
-      // No leaf calls: several functions take callbacks and none is on a
-      // path hot enough to justify the GC-safety trade-off.
-    ),
-    structs: Structs(include: public),
-    unions: Unions(include: public),
-    enums: Enums(include: public, silenceWarning: true),
-    unnamedEnums: UnnamedEnums(include: public),
-    typedefs: Typedefs(include: public, includeUnused: false),
-    // OPENSSL_FILE/LINE/FUNC expand to __FILE__ etc. of ffigen's own scratch
-    // file: meaningless and different on every run.
-    macros: Macros(
-      include: (d) => public(d) && !_hostDependentMacro(d.originalName),
-    ),
-    globals: Globals(include: public),
+    visitors: [
+      Visitor(
+        // No leaf calls: several functions take callbacks and none is on a
+        // path hot enough to justify the GC-safety trade-off.
+        func: (d) => d.isIncluded =
+            exported.contains(d.originalName) &&
+            !_hostDependentFunctions.contains(d.originalName),
+        struct: (d) => d.isIncluded = public(d),
+        union: (d) => d.isIncluded = public(d),
+        enumClass: (d) => d
+          ..isIncluded = public(d)
+          ..silenceWarning = true,
+        unnamedEnumConstant: (d) => d.isIncluded = public(d),
+        typealias: (d) => d.isIncluded = public(d)
+            ? TypealiasInclude.ifUsed
+            : TypealiasInclude.never,
+        // OPENSSL_FILE/LINE/FUNC expand to __FILE__ etc. of ffigen's own
+        // scratch file: meaningless and different on every run.
+        macroConstant: (d) =>
+            d.isIncluded = public(d) && !_hostDependentMacro(d.originalName),
+        global: (d) => d.isIncluded = public(d),
+      ),
+    ],
   ).generate(logger: logger);
 }
 
