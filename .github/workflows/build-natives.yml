@@ -54,7 +54,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
@@ -104,7 +104,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - name: Install cross toolchain and qemu
@@ -135,7 +135,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
@@ -183,7 +183,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
@@ -215,7 +215,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
@@ -245,7 +245,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
@@ -282,7 +282,7 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
@@ -319,7 +319,7 @@ jobs:
           # The tarball check below needs the pinned OpenSSL tree.
           submodules: true
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
           sdk: ${{ env.DART_SDK }}
       - run: dart pub get
